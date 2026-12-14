@@ -6,7 +6,7 @@
  * No login, cookies, private APIs, or fabricated content.
  */
 
-import { chromium as playwrightChromium } from "playwright";
+import { chromium as playwrightChromium } from "playwright-core";
 import sparticuzChromium from "@sparticuz/chromium";
 import {
   AppError,

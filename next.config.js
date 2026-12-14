@@ -3,11 +3,10 @@ const nextConfig = {
   reactStrictMode: true,
 
   serverExternalPackages: [
-    "@react-pdf/renderer",
-    "playwright",
-    "playwright-core",
-    "@sparticuz/chromium",
-  ],
+  "@react-pdf/renderer",
+  "playwright-core",
+  "@sparticuz/chromium",
+],
 
   outputFileTracingIncludes: {
     "/api/conversations/read": [
