@@ -1,0 +1,5 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+html{scroll-behavior:smooth}
+body{background:#F4F4F6;color:#202124;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid #ff634a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
