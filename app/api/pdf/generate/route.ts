@@ -75,6 +75,12 @@ const conversation = parseConversation(raw);
       },
     });
   } catch (e) {
-    return fail(e);
-  }
+  console.error("GPTpress PDF GENERATION FAILED:", {
+    name: e instanceof Error ? e.name : "Unknown",
+    message: e instanceof Error ? e.message : String(e),
+    stack: e instanceof Error ? e.stack : undefined,
+  });
+
+  return fail(e);
+}
 }
