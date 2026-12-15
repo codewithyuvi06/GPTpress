@@ -1,33 +1,192 @@
 # GPTpress
-From conversations to publications. Next.js (App Router) + Auth.js (Google) + @react-pdf/renderer. No database.
 
-## Run locally
-1. `npm install`
-2. `cp .env.example .env.local` and fill in the values (below)
-3. `npm run dev` → http://localhost:3000
+**Turn your ChatGPT conversations into beautifully formatted PDF documents.**
 
-## Google OAuth setup
-1. Google Cloud Console → create/select a project → **APIs & Services → OAuth consent screen** (External, add your email as a test user while in testing).
-2. **Credentials → Create credentials → OAuth client ID → Web application.**
-3. Authorized redirect URIs:
-   - `http://localhost:3000/api/auth/callback/google`
-   - `https://YOUR-DOMAIN/api/auth/callback/google`
-4. Put the client ID/secret in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`. Generate `AUTH_SECRET` with `npx auth secret`.
+GPTpress is a web application that retrieves publicly shared ChatGPT conversations and converts them into downloadable PDF documents.
 
-## Deploy to Vercel
-Import the repo, add the same env vars (set `NEXTAUTH_URL` to your https URL), deploy. PDF generation uses `@react-pdf/renderer` (pure Node, no browser), so it runs in serverless functions. Routes set `maxDuration` (30s/60s); the 60s value needs a Vercel plan that allows it, otherwise lower it.
+It is designed to preserve conversation structure and readability, including headings, paragraphs, lists, code blocks, tables, and rich-text formatting.
 
-## API
-- `POST /api/conversations/read` `{ shareUrl }` → `{ success, conversation }` (auth required)
-- `POST /api/pdf/generate` `{ conversation }` → `application/pdf` attachment (auth required)
-- `/api/auth/*` Auth.js (sign in, callback, session, sign out)
-Errors: `{ success:false, error:{ code, message } }`.
+## Features
 
-## Structure
-`lib/services/chat-retrieval.ts` (public share-page adapter, SSRF-safe), `conversation-parser.ts` (markdown → blocks), `pdf-generator.tsx`, `lib/validators/*`.
+- Convert publicly shared ChatGPT conversations into PDFs.
+- Extract user and assistant messages.
+- Preserve headings, paragraphs, nested lists, and tables.
+- Render code blocks with language labels.
+- Preserve bold, italic, inline code, and hyperlinks.
+- Support long conversations.
+- Generate A4 PDF documents.
+- Embed local fonts for improved text rendering.
+- Use HTML and CSS for flexible document layout and pagination.
 
-## Known limitations
-- **Retrieval is best-effort.** It reads the public share page's embedded data. ChatGPT may change that format or block server requests; then GPTpress returns a clear error and never invents content. If it breaks, update only `chat-retrieval.ts`.
-- PDFs use built-in Helvetica/Courier: Latin text only (other scripts show as `?`), and math is shown as plain text. Register Inter/Manrope TTFs with `Font.register` to extend this.
-- Inline bold/italic/links are flattened to plain text.
-- No rate limiting beyond auth; add one (e.g. Upstash) before public launch.
+## Technology Stack
+
+### Frontend and Application
+- Next.js 15
+- React 18
+- TypeScript
+- Tailwind CSS
+
+### Conversation Retrieval
+- Playwright
+- Playwright Core
+- Chromium
+
+### PDF Generation
+- Puppeteer Core
+- @sparticuz/chromium
+- HTML
+- CSS
+
+### Additional Libraries
+- Lucide React
+- clsx
+- tailwind-merge
+
+## How It Works
+
+1. The user submits a publicly shared ChatGPT conversation URL.
+2. GPTpress validates the URL.
+3. Playwright retrieves and extracts the rendered conversation.
+4. The extracted content is converted into structured conversation data.
+5. Puppeteer renders the structured content into an HTML document.
+6. Chromium generates the final PDF.
+7. GPTpress returns the generated PDF for download.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- Google Chrome (for local PDF generation)
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+Navigate into the project:
+
+```bash
+cd gptpress
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+### Environment Configuration
+
+Create a `.env.local` file if your application requires environment variables.
+
+Use the project's actual configuration and environment variable names. Never commit secret values.
+
+### Run Development Server
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Create production build |
+| `npm run start` | Start production server |
+
+## PDF Generation Architecture
+
+GPTpress uses a browser-based PDF generation architecture.
+
+**Conversation retrieval:** Playwright extracts conversation content from shared ChatGPT pages.
+
+**Document rendering:** Structured conversation data is converted into HTML.
+
+**PDF generation:** Puppeteer Core launches Chromium and renders the HTML document as an A4 PDF.
+
+For local development, the application uses the locally installed Google Chrome browser.
+
+For Vercel deployment, it uses the Chromium binary supplied by `@sparticuz/chromium`.
+
+## Project Structure
+
+```text
+gptpress/
+│
+├── app/
+│   └── api/
+│       ├── conversations/
+│       │   └── read/
+│       └── pdf/
+│           └── generate/
+│
+├── lib/
+│   ├── services/
+│   │   ├── chat-retrieval.ts
+│   │   └── html-pdf-generator.ts
+│   │
+│   ├── types/
+│   └── validators/
+│
+├── public/
+│   └── fonts/
+│
+├── package.json
+├── package-lock.json
+├── next.config.js
+├── tsconfig.json
+└── README.md
+```
+
+*The structure above is a high-level overview; adjust it to match the actual repository.*
+
+## Deployment
+
+GPTpress is designed to support deployment on Vercel.
+
+The production PDF generator uses:
+
+- `puppeteer-core`
+- `@sparticuz/chromium`
+- Next.js Node.js runtime
+
+The PDF generation API uses the Node.js runtime rather than the Edge runtime.
+
+Before deployment, verify:
+
+- Production build succeeds.
+- Chromium is included in the serverless function output.
+- Font files are available at runtime.
+- PDF generation works in the deployed environment.
+- Function execution and memory limits are sufficient for the conversation size.
+
+## Limitations
+
+- GPTpress requires a publicly accessible ChatGPT shared conversation.
+- It can only extract content exposed by the shared page.
+- Very large documents may still encounter serverless execution or memory limits.
+- PDF output depends on the structure and content successfully retrieved.
+
+## Development Status
+
+The PDF engine has been migrated from React-PDF to Puppeteer with HTML/CSS rendering.
+
+Local testing has successfully covered short, medium, and large conversations.
+
+Production deployment compatibility still requires verification.
+
+## License
+
+Add your chosen license before distributing this project.

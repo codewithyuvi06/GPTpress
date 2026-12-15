@@ -1,12 +1,13 @@
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
 
   serverExternalPackages: [
-  "@react-pdf/renderer",
-  "playwright-core",
-  "@sparticuz/chromium",
-],
+    "puppeteer-core",
+    "playwright-core",
+    "@sparticuz/chromium",
+  ],
 
   outputFileTracingIncludes: {
     "/api/conversations/read": [
@@ -14,6 +15,7 @@ const nextConfig = {
       "./public/fonts/**",
     ],
     "/api/pdf/generate": [
+      "./node_modules/@sparticuz/chromium/bin/**",
       "./public/fonts/**",
     ],
   },
